@@ -1,26 +1,41 @@
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Bell } from 'lucide-react';
 
 export default function Topbar({ title = 'Dashboard', onRefresh }) {
   const currentDate = new Date().toLocaleDateString('en-US', {
-    weekday: 'short',
+    weekday: 'long',
     day: 'numeric',
-    month: 'short',
+    month: 'long',
     year: 'numeric',
   });
 
-  return (
-    <div className="h-14 bg-white border-b border-slate-200 flex items-center justify-between px-6">
-      <h1 className="text-lg font-semibold text-slate-800">{title}</h1>
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  };
 
-      <div className="flex items-center gap-4">
-        <span className="text-sm text-slate-400">{currentDate}</span>
+  return (
+    <div className="h-16 bg-white/60 backdrop-blur-xl border-b border-slate-200/60 flex items-center justify-between px-6 lg:px-8">
+      <div>
+        <p className="text-xs text-slate-400 font-medium">{getGreeting()}</p>
+        <p className="text-sm font-semibold text-slate-700">{currentDate}</p>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <button
+          className="p-2 text-slate-400 hover:text-slate-700 transition-colors rounded-xl hover:bg-slate-100/80 relative"
+          aria-label="Notifications"
+        >
+          <Bell className="w-[18px] h-[18px]" />
+        </button>
         {onRefresh && (
           <button
             onClick={onRefresh}
-            className="p-2 text-slate-400 hover:text-slate-700 transition-colors rounded-lg hover:bg-slate-100"
+            className="p-2 text-slate-400 hover:text-slate-700 transition-colors rounded-xl hover:bg-slate-100/80"
             aria-label="Refresh"
           >
-            <RotateCcw className="w-4 h-4" />
+            <RotateCcw className="w-[18px] h-[18px]" />
           </button>
         )}
       </div>

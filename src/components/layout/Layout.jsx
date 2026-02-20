@@ -7,10 +7,10 @@ export default function Layout() {
     <div className="h-screen flex">
       <Sidebar />
       
-      <div className="flex-1 flex flex-col overflow-hidden md:ml-[220px]">
+      <div className="flex-1 flex flex-col overflow-hidden md:ml-[240px]">
         <Topbar />
         
-        <main className="flex-1 overflow-y-auto bg-slate-50 p-6">
+        <main className="flex-1 overflow-y-auto p-6 lg:p-8">
           <Outlet />
         </main>
       </div>

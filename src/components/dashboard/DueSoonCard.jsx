@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { format, differenceInDays } from 'date-fns';
+import { Clock, CheckCircle2, AlertCircle } from 'lucide-react';
 import { updateBillStatus } from '@/api/billsApi';
 
 export default function DueSoonCard({ bill, onUpdate }) {
@@ -13,10 +14,10 @@ export default function DueSoonCard({ bill, onUpdate }) {
   const isUrgent = daysRemaining !== null && daysRemaining >= 0 && daysRemaining <= 3;
 
   const cardStyle = isOverdue 
-    ? 'border-red-300 bg-red-50'
+    ? 'border-red-200/80 bg-gradient-to-br from-red-50 to-rose-50'
     : isUrgent 
-    ? 'border-yellow-300 bg-yellow-50'
-    : 'border-slate-200 bg-white';
+    ? 'border-amber-200/80 bg-gradient-to-br from-amber-50 to-yellow-50'
+    : 'border-slate-200/60 bg-white/80';
 
   const handleMarkAsPaid = async () => {
     setLoading(true);
@@ -31,21 +32,27 @@ export default function DueSoonCard({ bill, onUpdate }) {
   };
 
   return (
-    <div className={`rounded-xl border p-4 min-w-[200px] flex-shrink-0 ${cardStyle}`}>
-      <div className="mb-3">
-        <h4 className="font-semibold text-slate-800 mb-1">{bill.Vendor || 'Unknown'}</h4>
-        <p className="text-2xl font-bold text-slate-900">
-          ${bill['Total Amount']?.toFixed(2) || '0.00'}
-        </p>
+    <div className={`rounded-2xl border p-5 min-w-[220px] flex-shrink-0 backdrop-blur-sm hover-lift ${cardStyle}`}>
+      <div className="flex items-start justify-between mb-3">
+        <h4 className="font-bold text-slate-800 text-sm">{bill.Vendor || 'Unknown'}</h4>
+        {isOverdue ? (
+          <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+        ) : (
+          <Clock className="w-4 h-4 text-slate-400 flex-shrink-0" />
+        )}
       </div>
 
-      <div className="space-y-1 mb-3">
-        <p className="text-sm text-slate-600">
+      <p className="text-2xl font-extrabold text-slate-900 tracking-tight">
+        ${bill['Total Amount']?.toFixed(2) || '0.00'}
+      </p>
+
+      <div className="space-y-1 mt-3 mb-4">
+        <p className="text-xs text-slate-500 font-medium">
           Due: {dueDate ? format(dueDate, 'MMM dd, yyyy') : 'N/A'}
         </p>
         {daysRemaining !== null && (
-          <p className={`text-sm font-medium ${
-            isOverdue ? 'text-red-700' : isUrgent ? 'text-yellow-700' : 'text-slate-600'
+          <p className={`text-xs font-bold ${
+            isOverdue ? 'text-red-600' : isUrgent ? 'text-amber-600' : 'text-slate-500'
           }`}>
             {isOverdue 
               ? `${Math.abs(daysRemaining)} days overdue` 
@@ -58,8 +65,9 @@ export default function DueSoonCard({ bill, onUpdate }) {
       <button
         onClick={handleMarkAsPaid}
         disabled={loading}
-        className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg hover:bg-white transition-colors disabled:opacity-50"
+        className="w-full flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-emerald-500 text-white rounded-xl hover:bg-emerald-600 transition-all duration-200 disabled:opacity-50 shadow-sm shadow-emerald-500/20"
       >
+        <CheckCircle2 className="w-3.5 h-3.5" />
         {loading ? 'Updating...' : 'Mark as Paid'}
       </button>
     </div>

@@ -43,12 +43,18 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="h-full flex flex-col">
-      <ChatWindow
-        messages={messages}
-        onSendMessage={handleSendMessage}
-        loading={loading}
-      />
+    <div className="h-full flex flex-col -m-6 lg:-m-8">
+      <div className="px-6 lg:px-8 pt-6 lg:pt-8 pb-4">
+        <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight">Chat AI</h2>
+        <p className="text-sm text-slate-400 mt-1">Ask questions about your bills and spending</p>
+      </div>
+      <div className="flex-1 overflow-hidden">
+        <ChatWindow
+          messages={messages}
+          onSendMessage={handleSendMessage}
+          loading={loading}
+        />
+      </div>
     </div>
   );
 }

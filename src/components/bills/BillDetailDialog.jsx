@@ -1,133 +1,161 @@
-import { X } from 'lucide-react';
+import { X, Pencil, Trash2, Shield, CreditCard } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
-export default function BillDetailDialog({ bill, open, onClose }) {
+export default function BillDetailDialog({ bill, open, onClose, onEdit, onDelete }) {
   if (!open || !bill) return null;
 
   const riskScore = bill['Risk Score'] || 0;
   const hasRisk = riskScore > 0;
 
+  const getStatusStyle = (status) => {
+    const styles = {
+      paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+      unpaid: 'bg-red-50 text-red-700 border-red-200',
+      unknown: 'bg-slate-50 text-slate-600 border-slate-200',
+    };
+    return styles[status?.toLowerCase()] || styles.unknown;
+  };
+
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={onClose}>
-      <div className="bg-white rounded-xl max-w-[600px] w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 bg-white border-b border-slate-200 p-6 flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-backdrop" onClick={onClose}>
+      <div className="bg-white rounded-2xl max-w-[600px] w-full max-h-[90vh] overflow-y-auto shadow-2xl animate-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="sticky top-0 bg-white border-b border-slate-100 p-6 flex items-center justify-between rounded-t-2xl">
           <div>
             <h2 className="text-xl font-bold text-slate-900">{bill.Vendor || 'Unknown Vendor'}</h2>
-            <p className="text-sm text-slate-500 mt-1">Invoice: {bill['Invoice Number'] || 'N/A'}</p>
+            <p className="text-xs text-slate-400 mt-1">Invoice: {bill['Invoice Number'] || 'N/A'}</p>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
-          >
-            <X className="w-5 h-5 text-slate-400" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            {onEdit && (
+              <button
+                onClick={() => onEdit(bill)}
+                className="p-2 hover:bg-blue-50 rounded-xl transition-colors group"
+                title="Edit bill"
+              >
+                <Pencil className="w-4 h-4 text-slate-400 group-hover:text-blue-500" />
+              </button>
+            )}
+            {onDelete && (
+              <button
+                onClick={() => onDelete(bill)}
+                className="p-2 hover:bg-red-50 rounded-xl transition-colors group"
+                title="Delete bill"
+              >
+                <Trash2 className="w-4 h-4 text-slate-400 group-hover:text-red-500" />
+              </button>
+            )}
+            <button
+              onClick={onClose}
+              className="p-2 hover:bg-slate-100 rounded-xl transition-colors"
+            >
+              <X className="w-5 h-5 text-slate-400" />
+            </button>
+          </div>
         </div>
 
         <div className="p-6 space-y-6">
+          <div className="flex items-center gap-3">
+            <span className="text-3xl font-extrabold text-slate-900 tracking-tight">
+              ${bill['Total Amount']?.toFixed(2) || '0.00'}
+            </span>
+            <span className={`px-2.5 py-1 rounded-lg text-xs font-bold border ${getStatusStyle(bill['Payment Status'])} capitalize`}>
+              {bill['Payment Status'] || 'unknown'}
+            </span>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-xs font-medium text-slate-500 uppercase">Bill Date</label>
-              <p className="text-sm text-slate-800 mt-1">
+            <div className="bg-slate-50/80 rounded-xl p-3">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Bill Date</label>
+              <p className="text-sm font-semibold text-slate-800 mt-1">
                 {bill['Bill Date'] ? format(parseISO(bill['Bill Date']), 'MMM dd, yyyy') : 'N/A'}
               </p>
             </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 uppercase">Due Date</label>
-              <p className="text-sm text-slate-800 mt-1">
+            <div className="bg-slate-50/80 rounded-xl p-3">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Due Date</label>
+              <p className="text-sm font-semibold text-slate-800 mt-1">
                 {bill['Due Date'] ? format(parseISO(bill['Due Date']), 'MMM dd, yyyy') : 'N/A'}
               </p>
             </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 uppercase">Category</label>
-              <p className="text-sm text-slate-800 mt-1 capitalize">{bill.Category || 'other'}</p>
+            <div className="bg-slate-50/80 rounded-xl p-3">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Category</label>
+              <p className="text-sm font-semibold text-slate-800 mt-1 capitalize">{bill.Category || 'other'}</p>
             </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 uppercase">Status</label>
-              <p className="text-sm text-slate-800 mt-1 capitalize">{bill['Payment Status'] || 'unknown'}</p>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 uppercase">Currency</label>
-              <p className="text-sm text-slate-800 mt-1">{bill.Currency || 'USD'}</p>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 uppercase">Payment Method</label>
-              <p className="text-sm text-slate-800 mt-1">{bill['Payment Method'] || 'N/A'}</p>
+            <div className="bg-slate-50/80 rounded-xl p-3">
+              <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Currency</label>
+              <p className="text-sm font-semibold text-slate-800 mt-1">{bill.Currency || 'USD'}</p>
             </div>
           </div>
 
-          <div className="border-t border-slate-200 pt-4">
-            <h3 className="text-sm font-semibold text-slate-800 mb-3">Financial Details</h3>
-            <div className="space-y-2 bg-slate-50 p-4 rounded-lg">
+          <div className="border-t border-slate-100 pt-5">
+            <div className="flex items-center gap-2 mb-3">
+              <CreditCard className="w-4 h-4 text-slate-400" />
+              <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Financial Breakdown</h3>
+            </div>
+            <div className="space-y-2.5 bg-gradient-to-br from-slate-50 to-blue-50/30 p-4 rounded-xl border border-slate-100">
               <div className="flex justify-between text-sm">
-                <span className="text-slate-600">Subtotal:</span>
-                <span className="text-slate-800">${bill.Subtotal?.toFixed(2) || '0.00'}</span>
+                <span className="text-slate-500 font-medium">Subtotal</span>
+                <span className="text-slate-800 font-semibold">${bill.Subtotal?.toFixed(2) || '0.00'}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-slate-600">Tax:</span>
-                <span className="text-slate-800">${bill.Tax?.toFixed(2) || '0.00'}</span>
+                <span className="text-slate-500 font-medium">Tax</span>
+                <span className="text-slate-800 font-semibold">${bill.Tax?.toFixed(2) || '0.00'}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-slate-600">Discount:</span>
-                <span className="text-slate-800">${bill.Discount?.toFixed(2) || '0.00'}</span>
+                <span className="text-slate-500 font-medium">Discount</span>
+                <span className="text-emerald-600 font-semibold">-${bill.Discount?.toFixed(2) || '0.00'}</span>
               </div>
-              <div className="flex justify-between pt-2 border-t border-slate-200">
-                <span className="font-semibold text-slate-900">Total:</span>
-                <span className="font-bold text-lg text-slate-900">${bill['Total Amount']?.toFixed(2) || '0.00'}</span>
+              <div className="flex justify-between pt-2.5 border-t border-slate-200/60">
+                <span className="font-bold text-slate-900">Total</span>
+                <span className="font-extrabold text-xl text-slate-900">${bill['Total Amount']?.toFixed(2) || '0.00'}</span>
               </div>
             </div>
           </div>
 
-          {bill['Line Items'] && bill['Line Items'] !== '[]' && (
-            <div className="border-t border-slate-200 pt-4">
-              <h3 className="text-sm font-semibold text-slate-800 mb-3">Line Items</h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead className="bg-slate-50 border-b border-slate-200">
-                    <tr>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-slate-500 uppercase">Description</th>
-                      <th className="px-3 py-2 text-right text-xs font-medium text-slate-500 uppercase">Qty</th>
-                      <th className="px-3 py-2 text-right text-xs font-medium text-slate-500 uppercase">Price</th>
-                      <th className="px-3 py-2 text-right text-xs font-medium text-slate-500 uppercase">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    <tr>
-                      <td colSpan="4" className="px-3 py-2 text-xs text-slate-500">No line items available</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
+          {bill['Payment Method'] && (
+            <div className="flex items-center gap-2 text-sm">
+              <span className="text-slate-400 font-medium">Payment Method:</span>
+              <span className="text-slate-700 font-semibold">{bill['Payment Method']}</span>
             </div>
           )}
 
           {hasRisk && (
-            <div className="border-t border-slate-200 pt-4">
-              <h3 className="text-sm font-semibold text-slate-800 mb-3">Risk Assessment</h3>
+            <div className="border-t border-slate-100 pt-5">
+              <div className="flex items-center gap-2 mb-3">
+                <Shield className="w-4 h-4 text-slate-400" />
+                <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">Risk Assessment</h3>
+              </div>
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-600">Risk Score:</span>
-                  <span className={`px-2 py-1 rounded-md text-xs font-medium border ${
-                    riskScore < 30 
-                      ? 'bg-green-50 text-green-700 border-green-200'
-                      : riskScore < 70
-                      ? 'bg-yellow-50 text-yellow-700 border-yellow-200'
-                      : 'bg-red-50 text-red-700 border-red-200'
-                  }`}>
-                    {riskScore}/100
-                  </span>
+                  <span className="text-sm text-slate-500 font-medium">Risk Score</span>
+                  <div className="flex items-center gap-2">
+                    <div className="w-24 bg-slate-100 rounded-full h-2">
+                      <div 
+                        className={`h-2 rounded-full ${riskScore < 30 ? 'bg-emerald-500' : riskScore < 70 ? 'bg-amber-500' : 'bg-red-500'}`}
+                        style={{ width: `${Math.min(riskScore, 100)}%` }}
+                      />
+                    </div>
+                    <span className={`px-2 py-0.5 rounded-lg text-xs font-bold ${
+                      riskScore < 30 
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : riskScore < 70
+                        ? 'bg-amber-50 text-amber-700'
+                        : 'bg-red-50 text-red-700'
+                    }`}>
+                      {riskScore}/100
+                    </span>
+                  </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-slate-600">Recommendation:</span>
-                  <span className="px-2 py-1 rounded-md text-xs font-medium border bg-slate-50 text-slate-700 border-slate-200 capitalize">
+                  <span className="text-sm text-slate-500 font-medium">Recommendation</span>
+                  <span className="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 capitalize">
                     {bill.Recommendation || 'review'}
                   </span>
                 </div>
                 {bill['Rule Violations'] && bill['Rule Violations'] !== '' && (
                   <div className="mt-3">
-                    <span className="text-xs font-medium text-slate-600 uppercase">Violations:</span>
-                    <div className="flex flex-wrap gap-2 mt-2">
+                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Violations</span>
+                    <div className="flex flex-wrap gap-1.5 mt-2">
                       {bill['Rule Violations'].split(',').map((violation, index) => (
-                        <span key={index} className="px-2 py-1 bg-red-50 text-red-700 border border-red-200 rounded-md text-xs">
+                        <span key={index} className="px-2.5 py-1 bg-red-50 text-red-600 border border-red-100 rounded-lg text-xs font-semibold">
                           {violation.trim()}
                         </span>
                       ))}

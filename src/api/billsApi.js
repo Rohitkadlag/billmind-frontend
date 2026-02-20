@@ -67,6 +67,24 @@ export async function updateBillStatus(billId, status) {
   return response.data;
 }
 
+export async function createManualBill(billData) {
+  const response = await api.post('/bills/create', billData);
+  return response.data;
+}
+
+export async function updateBill(billId, updates) {
+  const response = await api.put('/bills/update', {
+    bill_id: billId,
+    updates,
+  });
+  return response.data;
+}
+
+export async function deleteBill(billId) {
+  const response = await api.delete(`/bills/${billId}`);
+  return response.data;
+}
+
 export async function chatWithBills(message, history = []) {
   const response = await api.post('/chat', {
     message,

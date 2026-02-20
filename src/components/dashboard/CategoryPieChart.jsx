@@ -1,6 +1,7 @@
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
+import { PieChart as PieChartIcon } from 'lucide-react';
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
 
 export default function CategoryPieChart({ data }) {
   const chartData = Object.entries(data || {}).map(([category, amount]) => ({
@@ -8,60 +9,87 @@ export default function CategoryPieChart({ data }) {
     value: amount,
   }));
 
+  const total = chartData.reduce((sum, item) => sum + item.value, 0);
+
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
+      const percent = ((payload[0].value / total) * 100).toFixed(1);
       return (
-        <div className="bg-white px-3 py-2 rounded-lg border border-slate-200 shadow-sm">
-          <p className="text-sm font-medium text-slate-800">{payload[0].name}</p>
-          <p className="text-sm text-slate-600">${payload[0].value.toFixed(2)}</p>
+        <div className="bg-white/95 backdrop-blur-sm px-4 py-3 rounded-xl border border-slate-200/60 shadow-xl">
+          <p className="text-xs font-medium text-slate-400 mb-1">{payload[0].name}</p>
+          <p className="text-lg font-bold text-slate-800">${payload[0].value.toFixed(2)}</p>
+          <p className="text-xs text-slate-400">{percent}% of total</p>
         </div>
       );
     }
     return null;
   };
 
-  const renderLegend = (props) => {
-    const { payload } = props;
-    return (
-      <div className="flex flex-wrap gap-3 justify-center mt-4">
-        {payload.map((entry, index) => (
-          <div key={`legend-${index}`} className="flex items-center gap-2">
-            <div 
-              className="w-3 h-3 rounded-sm" 
-              style={{ backgroundColor: entry.color }}
-            />
-            <span className="text-xs text-slate-600">
-              {entry.value}: ${entry.payload.value.toFixed(0)}
-            </span>
-          </div>
-        ))}
-      </div>
-    );
-  };
-
   return (
-    <div className="bg-white rounded-xl p-5 border border-slate-200">
-      <h3 className="text-base font-semibold text-slate-800 mb-4">By Category</h3>
-      <ResponsiveContainer width="100%" height={220}>
-        <PieChart>
-          <Pie
-            data={chartData}
-            cx="50%"
-            cy="50%"
-            innerRadius={50}
-            outerRadius={90}
-            fill="#8884d8"
-            dataKey="value"
-            paddingAngle={2}
-          >
-            {chartData.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-            ))}
-          </Pie>
-          <Tooltip content={<CustomTooltip />} />
-          <Legend content={renderLegend} />
-        </PieChart>
-      </ResponsiveContainer>
+    <div className="bg-white/80 backdrop-blur-sm rounded-2xl p-6 border border-slate-200/60 shadow-sm hover-lift">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h3 className="text-base font-bold text-slate-800">By Category</h3>
+          <p className="text-xs text-slate-400 mt-0.5">Spending distribution</p>
+        </div>
+        <div className="p-2 bg-indigo-50 rounded-xl">
+          <PieChartIcon className="w-4 h-4 text-indigo-500" />
+        </div>
+      </div>
+      
+      <div className="flex items-center gap-4">
+        <div className="w-1/2">
+          <ResponsiveContainer width="100%" height={180}>
+            <PieChart>
+              <Pie
+                data={chartData}
+                cx="50%"
+                cy="50%"
+                innerRadius={45}
+                outerRadius={80}
+                fill="#8884d8"
+                dataKey="value"
+                paddingAngle={3}
+                strokeWidth={0}
+              >
+                {chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip content={<CustomTooltip />} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        
+        <div className="w-1/2 space-y-2">
+          {chartData.slice(0, 5).map((entry, index) => {
+            const percent = total > 0 ? ((entry.value / total) * 100).toFixed(0) : 0;
+            return (
+              <div key={index} className="flex items-center gap-2.5">
+                <div 
+                  className="w-2.5 h-2.5 rounded-full flex-shrink-0" 
+                  style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-600 truncate">{entry.name}</span>
+                    <span className="text-xs font-bold text-slate-800 ml-2">{percent}%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 rounded-full h-1 mt-1">
+                    <div 
+                      className="h-1 rounded-full transition-all duration-500" 
+                      style={{ width: `${percent}%`, backgroundColor: COLORS[index % COLORS.length] }}
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+          {chartData.length > 5 && (
+            <p className="text-[10px] text-slate-400 font-medium">+{chartData.length - 5} more</p>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

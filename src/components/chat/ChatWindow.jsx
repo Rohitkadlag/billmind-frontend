@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { ArrowUp } from 'lucide-react';
+import { ArrowUp, Sparkles } from 'lucide-react';
 import ChatMessage from './ChatMessage';
 
 const SUGGESTIONS = [
@@ -74,7 +74,7 @@ export default function ChatWindow({ messages, onSendMessage, loading }) {
                 <button
                   key={index}
                   onClick={() => handleSuggestionClick(suggestion)}
-                  className="px-4 py-2 border-2 border-slate-300 text-slate-700 rounded-lg hover:border-blue-500 hover:text-blue-600 transition-colors text-sm"
+                  className="px-4 py-2.5 border border-slate-200 text-slate-600 rounded-xl hover:border-blue-400 hover:text-blue-600 hover:bg-blue-50/50 transition-all duration-200 text-sm font-medium"
                 >
                   {suggestion}
                 </button>
@@ -84,12 +84,12 @@ export default function ChatWindow({ messages, onSendMessage, loading }) {
 
           {loading && (
             <div className="flex flex-col items-start mb-4">
-              <span className="text-xs text-slate-400 mb-1 ml-1">BillMind AI</span>
-              <div className="bg-white border border-slate-200 rounded-2xl rounded-bl-sm px-4 py-3">
-                <div className="flex gap-1">
-                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                  <div className="w-2 h-2 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">BillMind AI</span>
+              <div className="bg-white/80 backdrop-blur-sm border border-slate-200/60 rounded-2xl rounded-bl-sm px-4 py-3">
+                <div className="flex gap-1.5">
+                  <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                  <div className="w-2 h-2 bg-indigo-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                  <div className="w-2 h-2 bg-violet-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                 </div>
               </div>
             </div>
@@ -99,24 +99,26 @@ export default function ChatWindow({ messages, onSendMessage, loading }) {
         </div>
       </div>
 
-      <div className="bg-white border-t border-slate-200">
+      <div className="bg-white/60 backdrop-blur-xl border-t border-slate-200/60">
         <div className="max-w-[700px] mx-auto px-4 py-4">
-          <form onSubmit={handleSubmit} className="flex gap-2 items-end">
-            <textarea
-              ref={textareaRef}
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Ask about your bills..."
-              disabled={loading}
-              rows={1}
-              className="flex-1 px-4 py-2.5 border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent disabled:opacity-50 resize-none"
-              style={{ maxHeight: '96px' }}
-            />
+          <form onSubmit={handleSubmit} className="flex gap-2.5 items-end">
+            <div className="flex-1 relative">
+              <textarea
+                ref={textareaRef}
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                onKeyDown={handleKeyDown}
+                placeholder="Ask about your bills..."
+                disabled={loading}
+                rows={1}
+                className="w-full px-4 py-3 border border-slate-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 disabled:opacity-50 resize-none text-sm font-medium bg-slate-50/50 placeholder:text-slate-300 transition-all"
+                style={{ maxHeight: '96px' }}
+              />
+            </div>
             <button
               type="submit"
               disabled={!inputText.trim() || loading}
-              className="p-2.5 bg-blue-600 text-white rounded-full hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
+              className="p-3 bg-gradient-to-r from-blue-500 to-indigo-500 text-white rounded-xl hover:from-blue-600 hover:to-indigo-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-200 flex-shrink-0 shadow-md shadow-blue-500/20"
             >
               <ArrowUp className="w-5 h-5" />
             </button>

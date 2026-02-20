@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { UploadCloud, FileText, X } from 'lucide-react';
+import { UploadCloud, FileText, X, Zap } from 'lucide-react';
 
 const MAX_SIZE = 10 * 1024 * 1024; // 10MB
 
@@ -68,38 +68,41 @@ export default function UploadZone({ onFileSelect }) {
   if (selectedFile) {
     return (
       <div className="space-y-4">
-        <div className="border-2 border-slate-200 rounded-2xl p-8 text-center bg-white">
+        <div className="border-2 border-slate-200/60 rounded-2xl p-8 text-center bg-white/80 backdrop-blur-sm">
           {preview ? (
             <img 
               src={preview} 
               alt="Preview" 
-              className="max-h-48 mx-auto rounded-lg object-contain"
+              className="max-h-48 mx-auto rounded-xl object-contain shadow-sm"
             />
           ) : (
             <div className="flex flex-col items-center">
-              <FileText className="w-16 h-16 text-slate-400 mb-2" />
-              <p className="text-sm font-medium text-slate-700">{selectedFile.name}</p>
+              <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-3">
+                <FileText className="w-8 h-8 text-blue-500" />
+              </div>
+              <p className="text-sm font-semibold text-slate-700">{selectedFile.name}</p>
             </div>
           )}
 
-          <div className="mt-4 space-y-2">
-            <p className="text-sm text-slate-600">{selectedFile.name}</p>
-            <p className="text-xs text-slate-400">{formatFileSize(selectedFile.size)}</p>
+          <div className="mt-4 space-y-1">
+            <p className="text-sm font-semibold text-slate-700">{selectedFile.name}</p>
+            <p className="text-xs text-slate-400 font-medium">{formatFileSize(selectedFile.size)}</p>
           </div>
 
           <button
             onClick={handleRemove}
-            className="mt-3 text-sm text-slate-600 hover:text-slate-900 underline"
+            className="mt-3 text-xs font-semibold text-red-500 hover:text-red-600 transition-colors"
           >
-            Change file
+            Remove file
           </button>
         </div>
 
         <button
           onClick={handleProcess}
-          className="w-full px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          className="w-full flex items-center justify-center gap-2 px-4 py-3.5 bg-gradient-to-r from-blue-500 to-indigo-500 text-white rounded-xl hover:from-blue-600 hover:to-indigo-600 transition-all duration-200 font-semibold shadow-lg shadow-blue-500/20"
         >
-          Process Bill
+          <Zap className="w-4 h-4" />
+          Process Bill with AI
         </button>
       </div>
     );
@@ -109,25 +112,34 @@ export default function UploadZone({ onFileSelect }) {
     <div>
       <div
         {...getRootProps()}
-        className={`border-2 border-dashed rounded-2xl p-12 text-center cursor-pointer transition-all ${
+        className={`border-2 border-dashed rounded-2xl p-14 text-center cursor-pointer transition-all duration-200 ${
           isDragActive
-            ? 'border-blue-400 bg-blue-50/50'
-            : 'border-slate-300 hover:border-blue-400 hover:bg-blue-50/50'
+            ? 'border-blue-400 bg-blue-50/50 scale-[1.01]'
+            : 'border-slate-200 hover:border-blue-400 hover:bg-blue-50/30 bg-white/60 backdrop-blur-sm'
         }`}
       >
         <input {...getInputProps()} />
         
-        <UploadCloud className="w-16 h-16 text-slate-400 mx-auto mb-4" />
+        <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-5">
+          <UploadCloud className="w-8 h-8 text-blue-500" />
+        </div>
 
-        <p className="text-lg font-medium text-slate-700 mb-1">
+        <p className="text-lg font-bold text-slate-800 mb-1">
           {isDragActive ? 'Drop your bill here' : 'Drop your bill here'}
         </p>
-        <p className="text-sm text-slate-400 mb-4">or click to browse</p>
-        <p className="text-xs text-slate-400">Supports JPG, PNG, PDF up to 10MB</p>
+        <p className="text-sm text-slate-400 font-medium mb-5">or click to browse files</p>
+        <div className="flex items-center justify-center gap-2">
+          <span className="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-bold text-slate-500 uppercase tracking-wider">JPG</span>
+          <span className="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-bold text-slate-500 uppercase tracking-wider">PNG</span>
+          <span className="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-bold text-slate-500 uppercase tracking-wider">PDF</span>
+          <span className="text-[10px] text-slate-400 font-medium ml-1">up to 10MB</span>
+        </div>
       </div>
 
       {error && (
-        <p className="mt-3 text-sm text-red-600 text-center">{error}</p>
+        <div className="mt-3 px-4 py-2.5 bg-red-50 border border-red-100 rounded-xl">
+          <p className="text-sm text-red-600 text-center font-medium">{error}</p>
+        </div>
       )}
     </div>
   );
